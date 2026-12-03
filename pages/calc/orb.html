@@ -64,8 +64,11 @@
     </section>
   </main>
 </div></div>
-<script>
+<script type="module">
+  import { loadInputs, saveInputs } from '../../js/storage.js';
+
   const orbForm = document.getElementById('orb-form');
+  const orbFields = Array.from(orbForm.querySelectorAll('input, select'));
   const orbResult = document.getElementById('orb-result');
   const orbError = document.getElementById('orb-error');
   const orbFormat = value => value.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
@@ -132,10 +135,29 @@
       orbResult.innerHTML = '';
     }
   }
-  orbForm.addEventListener('submit', event => { event.preventDefault(); renderOrb(); });
-  orbForm.addEventListener('input', renderOrb);
-  orbForm.addEventListener('change', renderOrb);
-  orbForm.addEventListener('reset', () => setTimeout(renderOrb, 0));
+  function saveAndRenderOrb() {
+    const values = Object.fromEntries(orbFields.map(field => [
+      field.id,
+      field.type === 'checkbox' ? field.checked : field.value,
+    ]));
+    saveInputs('orb', values);
+    renderOrb();
+  }
+
+  const saved = loadInputs('orb');
+  for (const field of orbFields) {
+    const value = saved?.[field.id];
+    if (field.type === 'checkbox') {
+      if (typeof value === 'boolean') field.checked = value;
+    } else if (typeof value === 'string') {
+      field.value = value;
+    }
+  }
+
+  orbForm.addEventListener('submit', event => { event.preventDefault(); saveAndRenderOrb(); });
+  orbForm.addEventListener('input', saveAndRenderOrb);
+  orbForm.addEventListener('change', saveAndRenderOrb);
+  orbForm.addEventListener('reset', () => setTimeout(saveAndRenderOrb, 0));
   renderOrb();
 </script>
 </body>
