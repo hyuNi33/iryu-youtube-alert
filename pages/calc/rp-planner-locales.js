@@ -43,7 +43,8 @@ for (const [ko, en, tw] of [
   ["시작 대비 예상 데미지 · 일반 몬스터 {normal} · 보스 {boss}", "Estimated damage gain from start · Normal monsters {normal} · Bosses {boss}", "相較起始的預估傷害提升・一般怪物 {normal}・首領 {boss}"],
   ["누적 RP 추천과 같은 방식으로 강화할 때마다 예상 데미지 상승률을 계산하고, RP 대비 효율이 높은 강화부터 추천합니다. 다음 강화에 필요한 RP가 부족하면 잔액을 다음 날로 넘깁니다.", "The planner uses the cumulative RP damage formula and recommends each upgrade by estimated damage gain per RP. If the next upgrade is unaffordable, the balance carries over.", "以累積 RP 的傷害公式計算每次強化的預估成長，優先推薦每點 RP 效率最高的強化。若下一次強化的 RP 不足，餘額會留到隔天。"],
   ["스킬표의 강화 비용과 승천별 최대 레벨을 사용합니다. 샤프아이즈는 2레벨 단위로 계산합니다. 승천3·4는 공명 30레벨 완료 기준이며, 마무리일격과 창세의 잔향은 0레벨에서 시작합니다.", "Upgrade costs and Ascension level caps come from the skill tables. Sharp Eyes upgrades in two-level steps. At Ascension 3 or 4, Resonance starts at Lv. 30, and Finishing Blow and Genesis Echo start at Lv. 0.", "使用技能表的強化費用與各階飛昇等級上限。會心之眼每次提升 2 級。飛昇 3、4 的共鳴從 Lv.30 開始，終結一擊與創世餘響從 Lv.0 開始。"],
-  ["관록과 몬스터 체력에 따른 효과는 추정치입니다. 쉐도우 파트너와 파이널 어택의 추가 타격은 해당 스킬이 적용되는 공격을 기준으로 계산합니다.", "Veteran Experience and monster HP effects are estimates. Shadow Partner and Final Attack extra hits assume an eligible attack.", "資歷與受怪物生命值影響的效果採用估算值。影分身與終極攻擊的追加打擊以可觸發的攻擊為準。"],
+  ["관록 목표 Lv.{level} · 예상 최종 데미지 {damage} (캐릭터 Lv.{characterLevel} 기준)", "Veteran Experience target Lv. {level} · Estimated final damage {damage} (character Lv. {characterLevel})", "資歷目標 Lv.{level}・預估最終傷害 {damage}（角色 Lv.{characterLevel}）"],
+  ["관록은 캐릭터 Lv.515~847 실측을 바탕으로 추정합니다. 몬스터 체력에 따라 달라지는 효과도 추정치입니다. 쉐도우 파트너와 파이널 어택의 추가 타격은 해당 스킬이 적용되는 공격을 기준으로 계산합니다.", "Veteran Experience is estimated from observations at character levels 515–847. Effects that depend on monster HP are also estimates. Shadow Partner and Final Attack extra hits assume an eligible attack.", "資歷以角色 Lv.515～847 的實測資料估算。受怪物生命值影響的效果也採用估算值。影分身與終極攻擊的追加打擊以可觸發的攻擊為準。"],
 ]) {
   window.IryuRPLocales.en[ko] = en;
   window.IryuRPLocales["zh-TW"][ko] = tw;

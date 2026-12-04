@@ -23,10 +23,14 @@ const chance = value => Math.min(1, value / 100);
 const vitalChainAverage = (5.19 - 1) / (10.91 - 1);
 const finishingBlowAverage = 0.25;
 
-function gravitasBonus(skillLevel, characterLevel) {
-  // 캐릭터 Lv.806에서 관록 Lv.47 약 +34%, Lv.56 +43.7%.
-  const bonusAt806 = 34 + (skillLevel - 47) * (43.7 - 34) / (56 - 47);
-  return Math.max(0, bonusAt806) * characterLevel / 806;
+export function gravitasBonus(skillLevel, characterLevel) {
+  // 캐릭터 Lv.515~847 실측을 기준으로 관록 1레벨당 최종 데미지를 추정한다.
+  const growthPerLevel = 1.00754;
+  const highestMeasuredLevel = 847;
+  const fittedLevel = Math.min(characterLevel, highestMeasuredLevel);
+  const bonusPerSkillLevel = 0.781 * growthPerLevel ** (fittedLevel - 806);
+  // 캐릭터 레벨이 실측 상한을 넘으면 마지막 구간의 레벨당 증가분을 유지한다.
+  return skillLevel * bonusPerSkillLevel * (1 + (characterLevel - fittedLevel) * (growthPerLevel - 1));
 }
 
 export function readDamageEffect(tableKey, record) {

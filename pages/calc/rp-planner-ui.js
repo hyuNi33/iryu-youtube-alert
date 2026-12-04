@@ -1,5 +1,6 @@
 import { loadSkills, populateAscensionStages } from "./rp-skill-data.js";
 import { buildDamagePlan, prepareDailyCatalog } from "./rp-damage-planner.js";
+import { gravitasBonus } from "./rp-skill-damage.js";
 
 (async () => {
  'use strict';
@@ -157,6 +158,14 @@ import { buildDamagePlan, prepareDailyCatalog } from "./rp-damage-planner.js";
   const percent=new Intl.NumberFormat(locale(),{style:'percent',signDisplay:'exceptZero',maximumFractionDigits:2});
   $('day-damage').textContent=t('시작 대비 예상 데미지 · 일반 몬스터 {normal} · 보스 {boss}',{
    normal:percent.format(plan.gains[day].normal),boss:percent.format(plan.gains[day].boss),
+  });
+  const gravitasIndex = plan.skills.findIndex(skill => skill.key === 'table32');
+  const gravitasLevel = plan.levels[gravitasIndex][day];
+  const characterLevel = Number(state.config.characterLevel);
+  $('day-gravitas').textContent = t('관록 목표 Lv.{level} · 예상 최종 데미지 {damage} (캐릭터 Lv.{characterLevel} 기준)', {
+   level: gravitasLevel,
+   damage: percent.format(gravitasBonus(gravitasLevel, characterLevel) / 100),
+   characterLevel: characterLevel.toLocaleString(locale()),
   });
   $('progress-label').textContent=changed.length?t('오늘 강화 {done} / {count}개 완료',{done,count:changed.length}):t('강화 없음 · 기존 레벨 유지');$('progress').style.width=(changed.length?done/changed.length*100:0)+'%';
   $('prev').disabled=day===1;$('next').disabled=day===plan.period;$('check-all').disabled=!changed.length;$('check-all').textContent=t(done===changed.length&&changed.length?'오늘 완료 체크 해제':'오늘 강화 모두 완료');
