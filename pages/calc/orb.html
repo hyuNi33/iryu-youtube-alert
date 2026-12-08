@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
@@ -55,7 +55,7 @@
               <span>적용</span>
             </div>
           </div>
-          <p class="orb-note" style="margin:8px 0 0;">벨륨 타임부터 사냥한다고 가정합니다. 매 24시간 중 최대 4시간은 젠타임 2초, 나머지는 입력한 기본 젠타임을 적용합니다.</p>
+          <p class="orb-note" style="margin:8px 0 0;">벨륨 타임부터 사냥한다고 가정합니다. 젠타임은 입력값을 사용하며, 매 24시간 중 최대 4시간 동안 구슬 획득량이 1.5배입니다.</p>
         </div>
         <div class="action-area"><button type="submit" class="btn btn-green">계산하기</button> <button type="reset" class="btn">예시값으로 초기화</button></div>
       </form>
@@ -71,6 +71,7 @@
   const orbFields = Array.from(orbForm.querySelectorAll('input, select'));
   const orbResult = document.getElementById('orb-result');
   const orbError = document.getElementById('orb-error');
+  const BELLUM_ORB_MULTIPLIER = 1.5;
   const orbFormat = value => value.toLocaleString('ko-KR', { maximumFractionDigits: 4 });
 
   function calculateOrb(values) {
@@ -94,12 +95,14 @@
     return { base, perMonster, spawns, monsters, perMinute, outcomes };
   }
 
-  function calculateOrbDuration(perMonster, monstersPerSpawn, normalSpawnSeconds, durationSeconds, bellumEnabled) {
+  function calculateOrbDuration(perMonster, monstersPerSpawn, spawnSeconds, durationSeconds, bellumEnabled) {
     const fullDays = Math.floor(durationSeconds / 86400);
     const remainder = durationSeconds % 86400;
     const bellumSeconds = bellumEnabled ? fullDays * 14400 + Math.min(remainder, 14400) : 0;
     const normalSeconds = durationSeconds - bellumSeconds;
-    const amount = perMonster * monstersPerSpawn * (bellumSeconds / 2 + normalSeconds / normalSpawnSeconds);
+    const normalSpawns = normalSeconds / spawnSeconds;
+    const bellumSpawns = bellumSeconds / spawnSeconds;
+    const amount = perMonster * monstersPerSpawn * (normalSpawns + bellumSpawns * BELLUM_ORB_MULTIPLIER);
     return { amount, bellumSeconds, normalSeconds };
   }
   function renderOrb() {
@@ -127,7 +130,7 @@
       orbError.hidden = true;
       orbError.textContent = '';
       orbResult.hidden = false;
-      orbResult.innerHTML = `<div class="orb-stats"><div class="orb-stat"><span>1마리당 기대 획득량</span><strong>${orbFormat(result.perMonster)}개</strong></div><div class="orb-stat"><span>1분당 몬스터 마릿수${bellumEnabled ? " (기본)" : ""}</span><strong>${orbFormat(result.monsters)}마리</strong></div><div class="orb-stat"><span>1분당 기대 획득량${bellumEnabled ? " (기본)" : ""}</span><strong>${orbFormat(result.perMinute)}개</strong></div><div class="orb-stat"><span>${orbFormat(duration)}${unitLabel} 동안 기대 획득량</span><strong>${orbFormat(durationAmount)}개</strong></div></div>${bellumEnabled ? `<p class="orb-note">적용 시간: 벨륨 ${orbFormat(timing.bellumSeconds / 3600)}시간 (젠타임 2초) + 기본 ${orbFormat(timing.normalSeconds / 3600)}시간 (젠타임 ${orbFormat(values[7])}초)</p>` : ""}`;
+      orbResult.innerHTML = `<div class="orb-stats"><div class="orb-stat"><span>1마리당 기대 획득량${bellumEnabled ? " (기본)" : ""}</span><strong>${orbFormat(result.perMonster)}개</strong></div><div class="orb-stat"><span>1분당 몬스터 마릿수</span><strong>${orbFormat(result.monsters)}마리</strong></div><div class="orb-stat"><span>1분당 기대 획득량${bellumEnabled ? " (기본)" : ""}</span><strong>${orbFormat(result.perMinute)}개</strong></div><div class="orb-stat"><span>${orbFormat(duration)}${unitLabel} 동안 기대 획득량</span><strong>${orbFormat(durationAmount)}개</strong></div></div>${bellumEnabled ? `<p class="orb-note">적용 시간: 벨륨 ${orbFormat(timing.bellumSeconds / 3600)}시간 (구슬 획득량 ${orbFormat(BELLUM_ORB_MULTIPLIER)}배) + 기본 ${orbFormat(timing.normalSeconds / 3600)}시간</p>` : ""}`;
     } catch (error) {
       orbError.textContent = error.message;
       orbError.hidden = false;
