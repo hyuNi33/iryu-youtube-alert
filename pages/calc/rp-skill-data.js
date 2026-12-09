@@ -50,9 +50,8 @@ export function populateAscensionStages(select, stages, offset = 0) {
 export function readDamageProfile(values, stage, total) {
   const number = name => Number(values[name]);
   const column = Number(stage);
-  let stageBonus = 0;
-  if (column >= 14 && values.ascensionBonus) stageBonus = number("ascensionBonus");
-  else if (column === 14) stageBonus = ascensionBonus(total);
+  const bonusInput = String(values.ascensionBonus ?? "").trim();
+  const observedBonus = bonusInput === "" ? undefined : Number(bonusInput);
   return {
     criticalRate: number("criticalRate"),
     criticalDamage: number("criticalDamage"),
@@ -63,6 +62,6 @@ export function readDamageProfile(values, stage, total) {
     finalAttackMultiplier: number("finalAttackMultiplier"),
     greedLimit: Math.floor(number("meso") / 50) / 100,
     characterLevel: number("characterLevel"),
-    ascensionBonus: stageBonus,
+    ascensionBonus: ascensionBonus(total, column, observedBonus),
   };
 }

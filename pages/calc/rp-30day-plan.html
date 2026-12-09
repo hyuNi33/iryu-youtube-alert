@@ -932,6 +932,7 @@
       .rp .damage-groups .calc-fields { margin: 0; gap: 12px; }
       .rp .damage-groups small { font-weight: 400; }
       .rp .damage-options [hidden] { display: none; }
+      .rp #plan-results:not([hidden]) { display: contents; }
       .rp #day-damage { margin-top: 8px; font-weight: 700; }
     </style>
   </head>
@@ -1116,7 +1117,7 @@
                         </label>
                         <label for="damage-ascensionBonus" id="damage-ascension-option" hidden>승천 최종 데미지 (%)
                           <input id="damage-ascensionBonus" type="number" min="0" max="1000000" step="any" aria-describedby="damage-ascension-help">
-                          <small id="damage-ascension-help" class="muted">승천 4는 비워 두면 RP로 추정합니다. 그보다 높은 단계는 게임에 표시된 값을 입력하세요.</small>
+                          <small id="damage-ascension-help" class="muted">승천 4는 비워 두면 누적 RP로 추정합니다. 승천 5는 게임에 표시된 값을 입력해야 계산할 수 있습니다.</small>
                         </label>
                       </div>
                     </fieldset>
@@ -1216,6 +1217,7 @@
               </div>
             </section>
 
+            <div id="plan-results" hidden>
             <!-- 선택일 획득량, 전체 예산, 예상 잔액 요약 -->
             <section class="stats" aria-label="RP 예산 요약">
               <div class="stat">
@@ -1375,6 +1377,8 @@
                 </table>
               </div>
             </section>
+
+            </div>
 
             <!-- 계산 방식 및 고정 시작 레벨 안내 -->
             <details class="panel">

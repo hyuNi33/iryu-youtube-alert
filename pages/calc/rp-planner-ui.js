@@ -9,6 +9,7 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   "superCriticalRate", "superCriticalMultiplier", "finalAttackExtraRate", "finalAttackMultiplier", "meso", "ascensionBonus"];
  const draftFields = ['daily','dailyUnit','initial','initialUnit','period','start','asc','ascensionStage','resonanceLevel',...damageFields];
  const damageInput = name => $('damage-' + name);
+ const ascensionBonusPrompt = '승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.';
  const damageDefaults = Object.fromEntries(damageFields.map(name => [name, damageInput(name).value]));
  try {
   const saved = JSON.parse(localStorage.getItem('iryu_rp_skill_recommend'));
@@ -68,11 +69,16 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   document.title=t('승천2 이후 RP 투자 계산기')+' · Iryu World';
  }
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{$('status').textContent=t('이 브라우저에서는 완료 상태를 저장할 수 없습니다.');}}
- function errorText(error){const messages={'duplicate-income-date':'같은 날짜의 획득량 변경이 중복되어 있습니다. 날짜마다 하나만 남겨주세요.','invalid-income-history':'획득량 변경일과 금액을 모두 올바르게 입력하세요. 최대 100개까지 추가할 수 있습니다.','completed-over-budget':'완료한 강화 비용이 변경된 획득량 예산보다 큽니다. 획득량 이력과 남은 RP를 확인하세요.','invalid-completed':'저장된 완료 기록을 확인해주세요.','invalid-damage-settings':'캐릭터 레벨과 데미지 세부 설정의 입력값을 확인하세요.','invalid-resonance-level':'현재 공명 레벨은 0~30의 정수로 입력하세요.','invalid-ascension':'승천 단계를 선택하세요.','invalid-rp':'금액은 0 이상의 숫자로 입력하세요. 쉼표 또는 소수점은 선택한 단위에 맞게 사용할 수 있습니다.','invalid-unit':'금액은 0 이상의 숫자로 입력하세요. 쉼표 또는 소수점은 선택한 단위에 맞게 사용할 수 있습니다.',precision:'RP 단위는 정수만, 경은 소수 16자리까지, 해는 소수 20자리까지 입력할 수 있습니다.','too-large':'금액이 너무 큽니다. RP 기준 60자리 이하로 입력하세요.','invalid-period':'1~3,650일을 입력하세요.','invalid-date':'유효한 날짜를 입력하세요.','future-date':'승천일은 오늘보다 미래일 수 없습니다.'};return t(messages[error.message]||'유효한 날짜를 입력하세요.');}
+ function errorText(error){if(error.message==='ascension-bonus-required')return t(ascensionBonusPrompt);const messages={'duplicate-income-date':'같은 날짜의 획득량 변경이 중복되어 있습니다. 날짜마다 하나만 남겨주세요.','invalid-income-history':'획득량 변경일과 금액을 모두 올바르게 입력하세요. 최대 100개까지 추가할 수 있습니다.','completed-over-budget':'완료한 강화 비용이 변경된 획득량 예산보다 큽니다. 획득량 이력과 남은 RP를 확인하세요.','invalid-completed':'저장된 완료 기록을 확인해주세요.','invalid-damage-settings':'캐릭터 레벨과 데미지 세부 설정의 입력값을 확인하세요.','invalid-resonance-level':'현재 공명 레벨은 0~30의 정수로 입력하세요.','invalid-ascension':'승천 단계를 선택하세요.','invalid-rp':'금액은 0 이상의 숫자로 입력하세요. 쉼표 또는 소수점은 선택한 단위에 맞게 사용할 수 있습니다.','invalid-unit':'금액은 0 이상의 숫자로 입력하세요. 쉼표 또는 소수점은 선택한 단위에 맞게 사용할 수 있습니다.',precision:'RP 단위는 정수만, 경은 소수 16자리까지, 해는 소수 20자리까지 입력할 수 있습니다.','too-large':'금액이 너무 큽니다. RP 기준 60자리 이하로 입력하세요.','invalid-period':'1~3,650일을 입력하세요.','invalid-date':'유효한 날짜를 입력하세요.','future-date':'승천일은 오늘보다 미래일 수 없습니다.'};return t(messages[error.message]||'유효한 날짜를 입력하세요.');}
  function readDamageSettings(){
   return Object.fromEntries(damageFields.map(name=>[name,damageInput(name).value]));
  }
  function readConfig(){
+  const bonus=damageInput('ascensionBonus');
+  if(bonus.required&&!bonus.validity.valid){
+   promptForAscensionBonus();
+   throw Error('ascension-bonus-required');
+  }
   const invalid=damageFields.map(damageInput).find(input=>!input.validity.valid);
   if(invalid){
    const details=invalid.closest('details');
@@ -114,12 +120,12 @@ import { gravitasBonus } from "./rp-skill-damage.js";
  }catch(error){
   calculationError=error;
   if(['completed-over-budget','invalid-completed'].includes(error.message))plan=calculate(state.config);
-  else{
+  else if(error.message!=='ascension-bonus-required'){
    state={config:{...defaults},day:1,changed:true,done:{}};
    plan=calculate(state.config);
   }
  }
- state.day=Math.max(1,Math.min(plan.period,state.day));
+ if(plan)state.day=Math.max(1,Math.min(plan.period,state.day));
  function populate(){const c={...state.config,...formDraft};incomeDraft=(c.incomeChanges||[]).map(x=>({...x}));renderIncomeHistory();$('daily-input').value=c.daily;$('daily-unit').value=c.dailyUnit;$('initial-input').value=c.initial;$('initial-unit').value=c.initialUnit;$('period-input').value=c.period;$('start-date').value=c.start;$('asc-date').value=c.asc;$('asc-date').max=today();$('spend-all-last-day').checked=c.spendAllOnLastDay===true;$('ascension-stage').value=c.ascensionStage||'2';$('include-resonance').checked=c.includeResonance===true;$('resonance-level').value=c.resonanceLevel??0;for(const name of damageFields)damageInput(name).value=c[name];syncResonanceInputs();}
  const key=(d,i)=>d+':'+i;
  const isComplete=(day,i)=>Number(state.done[key(day,i)]||0)>=plan.levels[i][day];
@@ -135,7 +141,7 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   $('asc-today').textContent=t('오늘: {date} {time} ({zone})',{date:E.todayInZone(zone,now),time:new Intl.DateTimeFormat(locale(),{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now),zone:zoneLabel+' · '+zone});$('asc-error').textContent='';
   const asc=$('asc-date').value;
   if(!asc){$('asc-elapsed').textContent=t('승천 날짜를 선택하면 오늘까지의 경과 일수를 보여줍니다.');$('asc-income').textContent='';return;}
-  try{const elapsed=E.elapsed(asc,today());$('asc-elapsed').textContent=t('{days}일 경과 · 승천 {ordinal}일차',elapsed);let daily=plan.daily;try{daily=E.parseRP($('daily-input').value,$('daily-unit').value);}catch{}$('asc-income').textContent=t('경과 기간 추정 획득량: {rp}',{rp:money(E.incomeBetween(daily,(state.config.incomeChanges||[]).map(x=>({day:E.dateNumber(x.date),daily:E.parseRP(x.amount,x.unit)})),E.dateNumber(asc),E.dateNumber(today())))});}
+  try{const elapsed=E.elapsed(asc,today());$('asc-elapsed').textContent=t('{days}일 경과 · 승천 {ordinal}일차',elapsed);let daily=plan?.daily??0n;try{daily=E.parseRP($('daily-input').value,$('daily-unit').value);}catch{}$('asc-income').textContent=t('경과 기간 추정 획득량: {rp}',{rp:money(E.incomeBetween(daily,(state.config.incomeChanges||[]).map(x=>({day:E.dateNumber(x.date),daily:E.parseRP(x.amount,x.unit)})),E.dateNumber(asc),E.dateNumber(today())))});}
   catch(error){$('asc-elapsed').textContent='';$('asc-income').textContent='';$('asc-error').textContent=errorText(error);}
  }
  function hint(){for(const name of ['daily','initial']){try{const n=E.parseRP($(name+'-input').value,$(name+'-unit').value);$(name+'-hint').textContent=money(n);$(name+'-hint').title=n.toLocaleString()+' RP';}catch{$(name+'-hint').textContent='';}}updateAsc();}
@@ -145,6 +151,13 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   table.innerHTML='<caption style="text-align:left;padding:12px">'+t(plan.ascensionStage!=='2'?'일별 목표 레벨 · 공명 30레벨 유지':plan.includeResonance?'일별 목표 레벨 · 공명 포함 배분':'일별 목표 레벨 · 공명 추가 강화 제외')+' · '+t('{from}~{to}일 / 총 {period}일',{from,to,period:plan.period})+'</caption><thead><tr><th scope="col">'+t('스킬')+'</th><th scope="col">'+t('시작')+'</th>'+Array.from({length:count},(_,i)=>'<th scope="col">'+t('{day}일',{day:from+i})+'</th>').join('')+'</tr></thead><tbody>'+orderedSkills().map(({s,i})=>'<tr><th scope="row">'+t(s.name)+'</th><td>'+s.start+'</td>'+Array.from({length:count},(_,j)=>{const day=from+j,l=plan.levels[i][day];return '<td class="'+(l>plan.levels[i][day-1]?'changed':'')+'">'+l+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
  }
  function render(){
+  syncResonanceInputs();
+  const bonus=damageInput('ascensionBonus');
+  const bonusMissing=bonus.required&&!bonus.validity.valid;
+  const waitingForNewPlan=bonus.required&&(bonusMissing||state.config.ascensionStage!=='5'||bonus.value!==String(state.config.ascensionBonus));
+  $('plan-results').hidden=!plan||waitingForNewPlan;
+  $('calc-error').textContent=bonusMissing?t(ascensionBonusPrompt):calculationError?errorText(calculationError):'';
+  if($('plan-results').hidden){hint();translateStatic();renderDraftNote();return;}
   const day=state.day,changed=changes(day),done=changed.filter(x=>isComplete(day,x.i)).length;
   $('income').textContent=money(plan.dailyIncome[day]);$('income').title=plan.dailyIncome[day].toLocaleString()+' RP';$('budget').textContent=money(plan.totalBudget);$('budget').title=plan.totalBudget.toLocaleString()+' RP';$('reserve').textContent=money(plan.balances[plan.period]);$('reserve').title=plan.balances[plan.period].toLocaleString()+' RP';
   $('budget-label').textContent=t('{days}일 총 예산',{days:plan.period});$('reserve-label').textContent=t('{days}일 후 예상 잔액',{days:plan.period});
@@ -172,9 +185,8 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   const entries=state.changed?changed:dayEntries(day);
   $('cards').innerHTML=entries.length?entries.map(x=>{const active=x.level>x.previous,checked=active&&isComplete(day,x.i);return '<label class="skill '+(checked?'done':'')+'"><input type="checkbox" data-skill="'+x.i+'" '+(checked?'checked ':'')+(!active?'disabled ':'')+'aria-label="'+t('{skill} {level}레벨 강화 완료',{skill:t(x.s.name),level:x.level})+'"><div class="skill-main"><div class="skill-name">'+t(x.s.name)+'</div><small>'+(active?t('이전 {prev} → {level} · +{gain}레벨',{prev:x.previous,level:x.level,gain:x.level-x.previous}):t('유지 · 추가 강화 없음'))+'</small></div><div class="level">'+x.level+'<span> Lv</span></div></label>';}).join(''):'<div class="empty" style="grid-column:1/-1"><strong>'+t('차곡차곡, 다음 강화를 준비해요.')+'</strong><span class="muted">'+t('오늘은 변경할 스킬이 없습니다.')+'<br>'+t('전체 스킬을 보고 싶으면 위 필터를 해제하세요.')+'</span></div>';
   $('basis-list').innerHTML=orderedSkills().map(({s,i})=>'<div class="basis-row"><strong>'+t(s.name)+'</strong><br>'+t('시작 레벨')+': '+s.start+' · '+t('기간 추천 목표')+': '+plan.levels[i][plan.period]+'<br>'+t('다음 강화 RP')+': '+(s.maxLevel!==undefined&&s.start===s.maxLevel?t('최대 레벨'):money(s.base))+'</div>').join('');
-  overview(from,to);hint();syncResonanceInputs();renderResonanceSummary();translateStatic();renderDraftNote();
+  overview(from,to);hint();renderResonanceSummary();translateStatic();renderDraftNote();
   if(noticeKey)$('status').textContent=t(noticeKey);
-  $('calc-error').textContent=calculationError?errorText(calculationError):'';
  }
  function go(day){if(!Number.isInteger(day)||day<1||day>plan.period)return;state.day=day;save();render();}
  function syncResonanceInputs(){
@@ -184,7 +196,15 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   $('resonance-level').disabled=!second||!$('include-resonance').checked;
   const showAscensionBonus=Number(stage)>=4;
   $('damage-ascension-option').hidden=!showAscensionBonus;
-  damageInput('ascensionBonus').disabled=!showAscensionBonus;
+  const bonus=damageInput('ascensionBonus');
+  bonus.disabled=!showAscensionBonus;
+  bonus.required=stage==='5';
+ }
+ function promptForAscensionBonus(){
+  const bonus=damageInput('ascensionBonus');
+  bonus.closest('details').open=true;
+  window.alert(t(ascensionBonusPrompt));
+  bonus.focus();
  }
  function renderResonanceSummary(){
   if(plan.ascensionStage!=='2'){$('resonance-summary').textContent=t('승천3 이상은 공명 30레벨 완료 기준으로 계산하며 추가 투자하지 않습니다.');return;}
@@ -192,7 +212,19 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   const i=plan.skills.findIndex(s=>s.kind==='resonance'),level=plan.levels[i][state.day],last=plan.levels[i][plan.period],record=plan.resonanceTable[level-1];
   $('resonance-summary').textContent=t('선택일 공명 {level}레벨 · 최종데미지 {damage}% · 별빛 일일 획득 상한 {starlight}% · 기간 최종 목표 {last}레벨',{level,damage:record?.damage||0,starlight:record?.starlight||0,last});
  }
- $('ascension-stage').addEventListener('change',syncResonanceInputs);
+ $('ascension-stage').addEventListener('change',()=>{
+  const bonus=damageInput('ascensionBonus');
+  const enteringFive=$('ascension-stage').value==='5';
+  if(enteringFive||bonus.required)bonus.value='';
+  if(calculationError?.message==='ascension-bonus-required')calculationError=null;
+  render();
+  if(enteringFive)promptForAscensionBonus();
+ });
+ damageInput('ascensionBonus').addEventListener('input',()=>{
+  if(!damageInput('ascensionBonus').required)return;
+  if(calculationError?.message==='ascension-bonus-required')calculationError=null;
+  render();
+ });
  $('include-resonance').addEventListener('change',syncResonanceInputs);
  function escapeInput(value){return String(value??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
  function renderIncomeHistory(){
@@ -205,7 +237,7 @@ import { gravitasBonus } from "./rp-skill-damage.js";
  $('income-rows').addEventListener('click',event=>{const remove=event.target.closest('[data-remove-income]');if(remove){incomeDraft.splice(Number(remove.dataset.removeIncome),1);renderIncomeHistory();saveDraft();return;}if(event.target.matches('input[type="date"]')&&typeof event.target.showPicker==='function'){try{event.target.showPicker();event.preventDefault();}catch{}}});
  $('rp-form').addEventListener('submit',event=>{
   event.preventDefault();saveDraft();calculationError=null;$('calc-error').textContent='';
-  try{const config=readConfig(),sameOrigin=state.config.start===config.start&&E.parseRP(state.config.initial,state.config.initialUnit)===E.parseRP(config.initial,config.initialUnit),next=calculate(config,sameOrigin?completionLocks():[]);state.config=config;plan=next;if(!sameOrigin)state.done={};state.day=Math.min(state.day,plan.period);save();saveDraft();render();noticeKey='획득량 이력을 반영해 계산했습니다. 같은 시작일과 남은 RP를 유지하면 완료한 강화도 보존됩니다.';$('status').textContent=t(noticeKey);}
+  try{const config=readConfig(),sameOrigin=state.config.start===config.start&&E.parseRP(state.config.initial,state.config.initialUnit)===E.parseRP(config.initial,config.initialUnit),next=calculate(config,sameOrigin?completionLocks():[]);state.config=config;plan=next;if(!sameOrigin)state.done={};state.day=Math.max(1,Math.min(state.day,plan.period));save();saveDraft();render();noticeKey='획득량 이력을 반영해 계산했습니다. 같은 시작일과 남은 RP를 유지하면 완료한 강화도 보존됩니다.';$('status').textContent=t(noticeKey);}
   catch(error){calculationError=error;$('calc-error').textContent=errorText(error);}
  });
  document.querySelectorAll('[data-period]').forEach(button=>button.addEventListener('click',()=>{$('period-input').value=button.dataset.period;$('rp-form').requestSubmit();}));
@@ -257,6 +289,8 @@ import { gravitasBonus } from "./rp-skill-damage.js";
  // The existing ascension-date change handler saves applied metadata as before.
  document.addEventListener('change',event=>{if(event.target.id==='asc-date')saveDraft();});
  populate();render();
+ const bonus=damageInput('ascensionBonus');
+ if(bonus.required&&!bonus.validity.valid)bonus.closest('details').open=true;
  document.querySelectorAll('#rp-form button[data-period],#rp-form button[type="submit"]').forEach(button=>{button.disabled=false;});
  window.setInterval(()=>{if(!document.hidden)updateAsc();},1000);
 })();

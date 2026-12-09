@@ -26,6 +26,7 @@ const element = id => document.getElementById(id);
 const form = element("rp-form");
 const results = element("rp-results");
 const status = element("rp-status");
+const ascensionBonusPrompt = "승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.";
 const storageKey = "iryu_rp_skill_recommend";
 const fields = [
   "stage", "total", "unit", "goal", "criticalRate", "criticalDamage", "criticalMultiplier",
@@ -81,6 +82,7 @@ function updateAscensionBonusField() {
   const visible = Number(form.elements.stage.value) >= 14;
   element("rp-ascension-bonus-field").hidden = !visible;
   form.elements.ascensionBonus.disabled = !visible;
+  form.elements.ascensionBonus.required = form.elements.stage.value === "15";
 }
 
 function saveInputs() {
@@ -93,7 +95,17 @@ function saveInputs() {
 }
 
 function handleInputChange(event) {
-  if (event.target === form.elements.stage) updateAscensionBonusField();
+  if (event.type === "change" && event.target === form.elements.stage) {
+    const bonus = form.elements.ascensionBonus;
+    const enteringFive = form.elements.stage.value === "15";
+    if (enteringFive || bonus.required) bonus.value = "";
+    updateAscensionBonusField();
+    if (enteringFive) {
+      bonus.closest("details").open = true;
+      window.alert(ascensionBonusPrompt);
+      bonus.focus();
+    }
+  }
   saveInputs();
   results.hidden = true;
   if (!form.querySelector("button").disabled) {
@@ -106,6 +118,7 @@ form.addEventListener("change", handleInputChange);
 form.addEventListener("invalid", event => {
   const details = event.target.closest("details");
   if (details) details.open = true;
+  if (event.target === form.elements.ascensionBonus && event.target.required) status.textContent = ascensionBonusPrompt;
 }, true);
 
 async function initialize() {

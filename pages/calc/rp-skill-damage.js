@@ -74,15 +74,27 @@ export function damageEffectText(target, profile) {
   return target.effects.get(target.level) || "효과 데이터 없음";
 }
 
-export function ascensionBonus(total) {
-  // 승천 정보 페이지의 승천 4 표본값(%). 창세의 잔향에만 사용한다.
-  const milestones = [[0, 0], [40, 84], [100, 166], [300, 311], [1000, 509], [5000, 800]];
-  const rp = Number(total) / 1e20;
+// 승천 4 실측 표본과 승천 5의 누적 RP·최종 데미지 상한.
+const ascensionFourMilestones = [[0n, 0], [40n, 84], [100n, 166], [300n, 311], [1000n, 509], [5000n, 800]]
+  .map(([rp, bonus]) => [rp * 10n ** 20n, bonus]);
+const ascensionFiveCapRP = 10n ** 25n;
+const ascensionFiveCapBonus = 1000;
+
+export function ascensionBonus(total, stage = 14, observedBonus) {
+  if (stage < 14) return 0;
+  if (stage === 15) {
+    if (!Number.isFinite(observedBonus) || observedBonus < 0) throw Error("ascension-bonus-required");
+    return total >= ascensionFiveCapRP ? ascensionFiveCapBonus : Math.min(observedBonus, ascensionFiveCapBonus);
+  }
+  if (observedBonus !== undefined) return observedBonus;
+  if (stage > 15) return 0;
+
+  const milestones = ascensionFourMilestones;
   for (let index = 1; index < milestones.length; index++) {
     const [highRP, highBonus] = milestones[index];
-    if (rp > highRP) continue;
+    if (total > highRP) continue;
     const [lowRP, lowBonus] = milestones[index - 1];
-    return lowBonus + (highBonus - lowBonus) * (rp - lowRP) / (highRP - lowRP);
+    return lowBonus + (highBonus - lowBonus) * (Number(total - lowRP) / Number(highRP - lowRP));
   }
   return milestones.at(-1)[1];
 }
