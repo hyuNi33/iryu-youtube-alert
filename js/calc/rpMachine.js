@@ -122,6 +122,7 @@ function applyFinalMultiplier(baseHanpo, finalMultiplier) {
  * @param {boolean} params.rebirthBlessingEnabled - 윤회의 축복 적용 여부
  * @param {string|number} params.hourglassLevel - 모래시계 레벨 (0~50)
  * @param {string|number} params.timeResonanceLevel - 시간의 공명 레벨 (레벨당 1%)
+ * @param {string|number} params.guildHanpoPercent - 길드 환포 수치 (%)
  * @param {number} params.currentLevel - 내 현재 레벨
  */
 export function calculateHanpo(params) {
@@ -129,7 +130,7 @@ export function calculateHanpo(params) {
     targetHanpo, rpShopPercent, encyclopediaPercent,
     artifactRingPercent, vipPercent,
     transcendLevel, rebirthBlessingEnabled = true, hourglassLevel, currentLevel,
-    timeResonanceLevel = 0
+    timeResonanceLevel = 0, guildHanpoPercent = 0
   } = params;
 
   // A~E를 정확하게 합산한 뒤 100으로 나눈다.
@@ -143,8 +144,9 @@ export function calculateHanpo(params) {
   const resonanceLevel = resonanceInput.n / resonanceInput.d;
   // 윤회의 축복이 없으면 공명도 1배로 처리한다.
   const resonanceRatio = rebirthBlessingEnabled ? { n: 100n + resonanceLevel, d: 100n } : { n: 1n, d: 1n };
+  const guildHanpoRatio = addRatio({ n: 1n, d: 1n }, multiplyRatio(decimalRatio(guildHanpoPercent), { n: 1n, d: 100n }));
   const combinedRatio = multiplyRatio(hanpoRatio, transcendRatio);
-  const finalRatio = [hourglassRatio, transcendRatio, rebirthRatio, resonanceRatio]
+  const finalRatio = [hourglassRatio, transcendRatio, rebirthRatio, resonanceRatio, guildHanpoRatio]
     .reduce(multiplyRatio, hanpoRatio);
   const targetRatio = decimalRatio(targetHanpo);
 
@@ -154,6 +156,7 @@ export function calculateHanpo(params) {
   const combinedMult = displayRatio(combinedRatio);
   const rebirthMult = displayRatio(rebirthRatio);
   const timeResonanceMult = displayRatio(resonanceRatio);
+  const guildHanpoMult = displayRatio(guildHanpoRatio);
   const finalMultiplier = displayRatio(finalRatio);
   const appliedMultiplier = finalMultiplier;
 
@@ -190,5 +193,6 @@ export function calculateHanpo(params) {
     rebirthBlessingEnabled,
     rebirthMult,
     timeResonanceMult,
+    guildHanpoMult,
   };
 }

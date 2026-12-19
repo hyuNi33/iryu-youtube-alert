@@ -13,6 +13,31 @@ function moduleContext(file) {
   vm.runInContext(source, context);
   return { run: code => vm.runInContext(code, context), context };
 }
+test('guild hanpo multiplies the final reward before rounding and level lookup', async () => {
+  const m = moduleContext('js/calc/rpMachine.js');
+  await m.run(`initHanpoData(${JSON.stringify(ROOT.replace(/\\/g, '/'))})`);
+  m.context.params = {
+    targetHanpo: '9', rpShopPercent: '100', transcendLevel: 2,
+    hourglassLevel: '1', timeResonanceLevel: '30', currentLevel: 30
+  };
+  const baseline = m.run('calculateHanpo(params)');
+  assert.equal(baseline.guildHanpoMult, 1);
+  assert.equal(baseline.acquiredLevel, 31);
+  assert.equal(baseline.currentHanpoWithMult, 8n);
+
+  const boosted = m.run("calculateHanpo({ ...params, guildHanpoPercent: '25' })");
+  assert.equal(boosted.guildHanpoMult, 1.25);
+  assert.equal(boosted.acquiredLevel, 30);
+  assert.equal(boosted.actualHanpo, 9n);
+  assert.equal(boosted.currentHanpoWithMult, 9n);
+
+  const large = m.run("calculateHanpo({ ...params, guildHanpoPercent: '25', currentLevel: 1008 })");
+  assert.equal(large.currentHanpoWithMult, (large.currentBaseHanpo * 4719n + 500n) / 1000n);
+
+  const noBlessing = m.run("calculateHanpo({ ...params, guildHanpoPercent: '25.5', rebirthBlessingEnabled: false })");
+  assert.equal(noBlessing.guildHanpoMult, 1.255);
+  assert.equal(noBlessing.currentHanpoWithMult, 6n);
+});
 test('RP totals and final level cost stay exact above 10^21', async () => {
   const m = moduleContext('js/calc/rpskill.js');
   await m.run(`initRPSkillData(${JSON.stringify(ROOT.replace(/\\/g, '/'))})`);
