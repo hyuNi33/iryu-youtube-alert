@@ -103,8 +103,12 @@
           <p id="timeResonanceHelp">레벨당 1% 증가합니다. (30레벨 = 1.3배) 윤회의 축복이 없으면 적용되지 않습니다.</p>
           <div class="form-row">
             <label for="guildHanpo">길드 환포 (%)</label>
-            <input type="number" id="guildHanpo" value="0" min="0" step="any">
+            <input type="number" id="guildHanpo" value="0" min="0" step="any" aria-describedby="guildHanpoHelp">
           </div>
+          <p id="guildHanpoHelp">
+            현재 적용 중인 주간 효과 단계의 RP 수치와 지금 받는 큰 효과의 RP 수치를 합산하여 입력해 주세요.<br>
+            예시) 주간 효과 4단계(1%) + 큰 효과 0.95% = <strong>1.95 입력</strong>
+          </p>
         </div>
 
         <div class="action-area">
