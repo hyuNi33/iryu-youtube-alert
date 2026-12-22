@@ -4803,7 +4803,7 @@
     ["승천 후 쌓은 누적 RP에 따라 최종 데미지가 증가합니다. 초반에 가파르게 증가하며, 누적 RP 10자 도달 시 최대 +1000%에 도달한 뒤 유지됩니다.", "Final damage increases with RP accumulated after ascension. It rises rapidly at first and stays capped at +1,000% once you reach 10 septillion RP.", "最終傷害隨飛昇後累積的 RP 提升。初期提升較快，累積 RP 達到 10 秭時，最高提升至 +1,000%，之後維持此上限。"],
     ["누적 RP 10자 도달 시 최대 +1000% (이후 유지)", "Capped at +1,000% once cumulative RP reaches 10 septillion.", "累積 RP 達到 10 秭時最高 +1,000%，之後維持此上限。"],
     ["승천타", "Ascension Strike", "飛昇一擊"],
-    ["기본 공격 · 스킬 · 펫 타격이 0.1% 확률로 100배 피해", "Basic attacks, skills, and pet hits have a 0.1% chance to deal 100× damage.", "普通攻擊、技能與寵物攻擊有 0.1% 機率造成 100 倍傷害。"],
+    ["기본 공격 · 스킬 · 펫 공격으로 가한 데미지의 10%를 축적하여 3,000타마다 일격으로 방출", "Stores 10% of damage dealt by basic attacks, skills, and pet attacks, releasing it in a single strike every 3,000 hits.", "累積普通攻擊、技能與寵物攻擊所造成傷害的 10%，每 3,000 次命中便以一擊釋放累積傷害。"],
   ]) {
     dictionaries.en[ko] = en;
     dictionaries["zh-TW"][ko] = tw;
