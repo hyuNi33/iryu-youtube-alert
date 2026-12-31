@@ -20,13 +20,14 @@ const skillDisplayOrder = new Map([
   "gravitas",
   "finishingBlow",
   "genesisEcho",
+  "ascensionAccumulation",
 ].map((type, index) => [type, index]));
 
 const element = id => document.getElementById(id);
 const form = element("rp-form");
 const results = element("rp-results");
 const status = element("rp-status");
-const ascensionBonusPrompt = "승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.";
+const ascensionBonusPrompt = "승천 5 이상에서는 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.";
 const storageKey = "iryu_rp_skill_recommend";
 const fields = [
   "stage", "total", "unit", "goal", "criticalRate", "criticalDamage", "criticalMultiplier",
@@ -79,10 +80,11 @@ function restoreInputs() {
 }
 
 function updateAscensionBonusField() {
-  const visible = Number(form.elements.stage.value) >= 14;
+  const stage = Number(form.elements.stage.value);
+  const visible = stage >= 14;
   element("rp-ascension-bonus-field").hidden = !visible;
   form.elements.ascensionBonus.disabled = !visible;
-  form.elements.ascensionBonus.required = form.elements.stage.value === "15";
+  form.elements.ascensionBonus.required = stage >= 15;
 }
 
 function saveInputs() {
@@ -97,10 +99,10 @@ function saveInputs() {
 function handleInputChange(event) {
   if (event.type === "change" && event.target === form.elements.stage) {
     const bonus = form.elements.ascensionBonus;
-    const enteringFive = form.elements.stage.value === "15";
-    if (enteringFive || bonus.required) bonus.value = "";
+    const wasRequired = bonus.required;
     updateAscensionBonusField();
-    if (enteringFive) {
+    if (wasRequired || bonus.required) bonus.value = "";
+    if (bonus.required) {
       bonus.closest("details").open = true;
       window.alert(ascensionBonusPrompt);
       bonus.focus();
@@ -126,6 +128,8 @@ async function initialize() {
   populateAscensionStages(form.elements.stage, ascensionStages(skills));
   restoreInputs();
   updateAscensionBonusField();
+  const bonus = form.elements.ascensionBonus;
+  if (bonus.required && !bonus.validity.valid) bonus.closest("details").open = true;
   const baseline = skills.reduce((sum, skill) => sum + skill.costs.get(skill.start), 0n);
   status.textContent = "";
   form.querySelector("button").disabled = false;

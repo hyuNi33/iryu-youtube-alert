@@ -4595,6 +4595,7 @@
     "누적 RP 추천": "累積 RP 建議",
   });
   const rpSkillEffectTranslations = [
+    [/^승천타로 모으는 데미지 비율이 (\d+(?:\.\d+)?)%p 늘어납니다\.$/, "Increases the share of damage stored by Ascension Strike by {0} percentage points.", "「飛昇一擊」累積的傷害比例提高 {0} 個百分點。"],
     [/^최종 데미지 \+(\d+(?:\.\d+)?)%$/, "Final Damage +{0}%", "最終傷害 +{0}%"],
     [/^보스 데미지 \+(\d+(?:\.\d+)?)%$/, "Boss Damage +{0}%", "首領傷害 +{0}%"],
     [/^캐릭터 Lv\.(\d+) 기준 최종 데미지 약 \+(\d+(?:\.\d+)?)%$/, "Approx. +{1}% Final Damage at Character Lv. {0}", "角色 Lv. {0} 時，最終傷害約 +{1}%"],
@@ -4616,6 +4617,7 @@
   ];
   if (/\/pages\/calc\/rp-skill-recommend(?:\.html)?\/?$/.test(location.pathname)) {
     const cumulativeRpTranslations = [
+      ["승천5부터는 승천타의 기본 축적 비율 10%에 승천의 축적 효과를 더해 장기 평균 데미지를 계산합니다.", "From Ascension 5 onward, the calculator adds the Ascension Accumulation bonus to Ascension Strike’s base rate of 10% to estimate long-term average damage.", "從飛昇 5 開始，計算長期平均傷害時，會將「飛昇蓄積」的加成加到「飛昇一擊」的基本傷害累積比例（10%）上。"],
       ["승천3부터는 승천의 공명을 먼저 올리고, 남은 RP는 선택한 대상의 예상 데미지 상승 효율에 따라 투자합니다.", "From Ascension 3, upgrade Ascension Resonance first, then invest the remaining RP based on estimated damage gained per RP against the selected target.", "飛昇 3 起優先升級飛昇共鳴，再依所選目標的預估傷害提升效率分配剩餘 RP。"],
       ["경 (10¹⁶ RP)", "10¹⁶ RP", "京（10¹⁶ RP）"],
       ["해 (10²⁰ RP)", "10²⁰ RP", "垓（10²⁰ RP）"],
@@ -4646,8 +4648,8 @@
       ["보유 메소 (조)", "Mesos Held (Trillions)", "持有楓幣（兆）"],
       ["그리드 계산에 사용합니다. 25경은 250000을 입력합니다.", "Used to calculate Greed. For 250 quadrillion mesos, enter 250000.", "用於計算貪婪。持有 25 京楓幣時，請輸入 250000。"],
       ["승천 최종 데미지 (%)", "Ascension Final Damage (%)", "飛昇最終傷害（%）"],
-      ["승천 4는 비워 두면 누적 RP로 추정합니다. 승천 5는 게임에 표시된 값을 입력해야 계산할 수 있습니다.", "At Ascension 4, leave blank to estimate from cumulative RP. At Ascension 5, enter the bonus shown in the game.", "飛昇 4 可留空，由系統依累積 RP 估算。飛昇 5 必須輸入遊戲顯示的數值才能計算。"],
-      ["승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.", "Enter the Ascension final damage (%) shown in the game to calculate an Ascension 5 plan.", "請輸入遊戲顯示的飛昇最終傷害（%），以計算飛昇 5 的方案。"],
+      ["승천 4는 비워 두면 누적 RP로 추정합니다. 승천 5 이상은 게임에 표시된 값을 입력해야 계산할 수 있습니다.", "At Ascension 4, leave this field blank to estimate the bonus from cumulative RP. At Ascension 5 or higher, you must enter the value shown in the game.", "飛昇 4 可留空，系統會依累積 RP 估算。飛昇 5 以上必須填入遊戲中顯示的數值才能計算。"],
+      ["승천 5 이상에서는 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.", "At Ascension 5 or higher, enter the Ascension Final Damage (%) shown in the game.", "飛昇 5 以上，請輸入遊戲中顯示的「飛昇最終傷害（%）」。"],
       ["승천1 스킬 기준으로 투자 전후를 비교합니다. 관록과 몬스터 HP에 따라 달라지는 효과는 표시값을 바탕으로 추정합니다.", "Damage gains are measured against the Ascension 1 skill levels. Veteran Experience and effects that depend on monster HP are estimated from the displayed values.", "傷害提升以飛昇 1 的技能等級為基準。資歷與受怪物 HP 影響的效果會根據顯示的數值估算。"],
       ["쉐도우 파트너와 파이널 어택의 추가 타격은 해당 스킬이 적용되는 공격을 기준으로 계산합니다.", "Extra hits from Shadow Partner and Final Attack are calculated for attacks that can trigger them.", "影分身與終極攻擊的追加打擊以可觸發該技能的攻擊為準。"],
       ["일반 몬스터 예상 데미지 증가", "Estimated Normal Monster Damage Gain", "一般怪物預估傷害提升"],
@@ -4744,6 +4746,21 @@
     "블리자드": "Blizzard",
     "이세계스킬 데이터 테이블": "Otherworld Skills Data Table"
   });
+  if (/\/pages\/tables\/monster(?:\.html)?\/?$/.test(location.pathname)) {
+    for (const [ko, en, tw] of [
+      ["몬스터DB 데이터 테이블", "Monster Stats and Drops", "怪物數值與掉落物"],
+      ["경험치/체력 비율", "EXP/HP Ratio", "經驗值／生命值比率"],
+      ["(낮을수록 좋음)", "(lower is better)", "（越低越好）"],
+      ["입장 제한 RP", "Entry RP Requirement", "入場 RP 需求"],
+      ["위치 (게임 내 표기)", "Location (in-game name)", "地點（遊戲內名稱）"],
+      ["이세계 조각, 구슬(%)", "Otherworld Fragments and Orbs (%)", "異世界碎片、珠子（%）"],
+      ["검색 결과가 없습니다.", "No monsters found.", "找不到符合條件的怪物。"],
+    ]) {
+      dictionaries.en[ko] = en;
+      dictionaries["zh-TW"][ko] = tw;
+    }
+  }
+
   // RP 스킬 신규 데이터와 몬스터 데이터 번역
   Object.assign(dictionaries.en, {
     "마무리일격": "Finishing Blow",
@@ -4757,11 +4774,16 @@
     "어둠의 집행자": "Executor of Darkness",
     "슈퍼 크릴라(승천3)": "Super Crilia (Ascension 3)",
     "슈퍼 버샤크(승천4)": "Super Birdshark (Ascension 4)",
+    "파괴의 피조물": "Creation of Destruction",
+    "침묵의 암살자": "Silent Assassin",
+    "레프 기갑병": "Flora Armored Soldier",
+    "슈퍼 반반(승천5)": "Super Von Bon (Ascension 5)",
     "마을 왼쪽 NPC": "NPC on the left side of town",
     "특별-초월 던전": "Special - Transcendence Dungeon",
     "미드랍": "No Drops",
     "이세계구슬14개": "14 Otherworld Orbs",
     "이세계구슬18개": "18 Otherworld Orbs",
+    "이세계구슬25개": "25 Otherworld Orbs",
     "슈퍼타운": "Super Town",
     "슈퍼타운-슈퍼타운": "Super Town - Super Town",
     "HP가 30% 이하인 몬스터에게 주는 최종 데미지 N% 증가": "Increases final damage dealt to monsters with 30% HP or less by N%",
@@ -4779,11 +4801,16 @@
     "어둠의 집행자": "暗之執行者",
     "슈퍼 크릴라(승천3)": "超級克利拉（飛昇 3）",
     "슈퍼 버샤크(승천4)": "超級巴薩克（飛昇 4）",
+    "파괴의 피조물": "毀滅造物",
+    "침묵의 암살자": "沉默的暗殺者",
+    "레프 기갑병": "雷普族裝甲兵",
+    "슈퍼 반반(승천5)": "超級斑斑（飛昇 5）",
     "마을 왼쪽 NPC": "村莊左側 NPC",
     "특별-초월 던전": "特殊－超越副本",
     "미드랍": "無掉落",
     "이세계구슬14개": "異世界珠子 14 顆",
     "이세계구슬18개": "異世界珠子 18 顆",
+    "이세계구슬25개": "異世界珠子 25 顆",
     "슈퍼타운": "超級城鎮",
     "슈퍼타운-슈퍼타운": "超級城鎮－超級城鎮",
     "HP가 30% 이하인 몬스터에게 주는 최종 데미지 N% 증가": "對 HP 低於或等於 30% 的怪物造成的最終傷害提升 N%",
@@ -4803,6 +4830,8 @@
     ["승천 후 쌓은 누적 RP에 따라 최종 데미지가 증가합니다. 초반에 가파르게 증가하며, 누적 RP 10자 도달 시 최대 +1000%에 도달한 뒤 유지됩니다.", "Final damage increases with RP accumulated after ascension. It rises rapidly at first and stays capped at +1,000% once you reach 10 septillion RP.", "最終傷害隨飛昇後累積的 RP 提升。初期提升較快，累積 RP 達到 10 秭時，最高提升至 +1,000%，之後維持此上限。"],
     ["누적 RP 10자 도달 시 최대 +1000% (이후 유지)", "Capped at +1,000% once cumulative RP reaches 10 septillion.", "累積 RP 達到 10 秭時最高 +1,000%，之後維持此上限。"],
     ["승천타", "Ascension Strike", "飛昇一擊"],
+    ["승천의 축적", "Ascension Accumulation", "飛昇蓄積"],
+    ["승천의 축적 최대 30", "Ascension Accumulation · Max Lv. 30", "飛昇蓄積 · 最高 30 級"],
     ["기본 공격 · 스킬 · 펫 공격으로 가한 데미지의 10%를 축적하여 3,000타마다 일격으로 방출", "Stores 10% of damage dealt by basic attacks, skills, and pet attacks, releasing it in a single strike every 3,000 hits.", "累積普通攻擊、技能與寵物攻擊所造成傷害的 10%，每 3,000 次命中便以一擊釋放累積傷害。"],
   ]) {
     dictionaries.en[ko] = en;

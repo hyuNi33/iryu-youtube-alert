@@ -12,6 +12,10 @@ window.IryuRPLocales.en["일일 RP 추천"] = "Daily RP Recommendations";
 window.IryuRPLocales["zh-TW"]["일일 RP 추천"] = "每日 RP 建議";
 
 for (const [ko, en, tw] of [
+  ["승천3 이상", "Ascension 3 and above", "飛昇 3 以上"],
+  ["승천의 축적", "Ascension Accumulation", "飛昇蓄積"],
+  ["승천3부터 마무리일격, 승천4부터 창세의 잔향, 승천5부터 승천의 축적을 추천에 포함합니다.", "Recommendations include Finishing Blow from Ascension 3, Genesis Echo from Ascension 4, and Ascension Accumulation from Ascension 5.", "從飛昇 3 開始推薦「終結一擊」，飛昇 4 起加入「創世餘響」，飛昇 5 起加入「飛昇蓄積」。"],
+  ["승천5부터는 승천타의 기본 축적 비율 10%에 승천의 축적 효과를 더해 장기 평균 데미지를 계산합니다.", "From Ascension 5 onward, the calculator adds the Ascension Accumulation bonus to Ascension Strike’s base rate of 10% to estimate long-term average damage.", "從飛昇 5 開始，計算長期平均傷害時，會將「飛昇蓄積」的加成加到「飛昇一擊」的基本傷害累積比例（10%）上。"],
   ["추천 기준", "Recommendation goal", "推薦目標"],
   ["보스 데미지", "Boss damage", "首領傷害"],
   ["일반 몬스터 데미지", "Normal monster damage", "一般怪物傷害"],
@@ -34,8 +38,8 @@ for (const [ko, en, tw] of [
   ["메소·승천", "Mesos and Ascension", "楓幣與飛昇"],
   ["보유 메소 (조)", "Mesos held (trillions)", "持有楓幣（兆）"],
   ["승천 최종 데미지 (%)", "Ascension final damage (%)", "飛昇最終傷害（%）"],
-  ["승천 4는 비워 두면 누적 RP로 추정합니다. 승천 5는 게임에 표시된 값을 입력해야 계산할 수 있습니다.", "At Ascension 4, leave blank to estimate from cumulative RP. At Ascension 5, enter the bonus shown in the game.", "飛昇 4 可留空，由系統依累積 RP 估算。飛昇 5 必須輸入遊戲顯示的數值才能計算。"],
-  ["승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.", "Enter the Ascension final damage (%) shown in the game to calculate an Ascension 5 plan.", "請輸入遊戲顯示的飛昇最終傷害（%），以計算飛昇 5 的方案。"],
+  ["승천 4는 비워 두면 누적 RP로 추정합니다. 승천 5 이상은 게임에 표시된 값을 입력해야 계산할 수 있습니다.", "At Ascension 4, leave this field blank to estimate the bonus from cumulative RP. At Ascension 5 or higher, you must enter the value shown in the game.", "飛昇 4 可留空，系統會依累積 RP 估算。飛昇 5 以上必須填入遊戲中顯示的數值才能計算。"],
+  ["승천 5 이상에서는 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.", "At Ascension 5 or higher, enter the Ascension Final Damage (%) shown in the game.", "飛昇 5 以上，請輸入遊戲中顯示的「飛昇最終傷害（%）」。"],
   ["공명은 실제 강화 비용과 데미지 상승 효율을 기준으로 최대 30레벨까지 추천합니다.", "Resonance is recommended up to Lv. 30 based on actual upgrade costs and damage gained per RP.", "共鳴依實際強化費用與傷害提升效率推薦，最高 Lv.30。"],
   ["체크하면 마지막 날 남은 RP로 살 수 있는 강화 중 데미지가 오르는 항목을 효율순으로 추천합니다.", "On the last day, rank affordable upgrades that increase damage by efficiency.", "勾選後，最後一天會依效率推薦剩餘 RP 可購買且能提高傷害的強化。"],
   ["스킬 데이터를 불러오는 중입니다.", "Loading skill data.", "正在載入技能資料。"],
@@ -43,7 +47,7 @@ for (const [ko, en, tw] of [
   ["캐릭터 레벨과 데미지 세부 설정의 입력값을 확인하세요.", "Check the character level and damage settings.", "請檢查角色等級與傷害詳細設定。"],
   ["시작 대비 예상 데미지 · 일반 몬스터 {normal} · 보스 {boss}", "Estimated damage gain from start · Normal monsters {normal} · Bosses {boss}", "相較起始的預估傷害提升・一般怪物 {normal}・首領 {boss}"],
   ["누적 RP 추천과 같은 방식으로 강화할 때마다 예상 데미지 상승률을 계산하고, RP 대비 효율이 높은 강화부터 추천합니다. 다음 강화에 필요한 RP가 부족하면 잔액을 다음 날로 넘깁니다.", "The planner uses the cumulative RP damage formula and recommends each upgrade by estimated damage gain per RP. If the next upgrade is unaffordable, the balance carries over.", "以累積 RP 的傷害公式計算每次強化的預估成長，優先推薦每點 RP 效率最高的強化。若下一次強化的 RP 不足，餘額會留到隔天。"],
-  ["스킬표의 강화 비용과 승천별 최대 레벨을 사용합니다. 샤프아이즈는 2레벨 단위로 계산합니다. 승천3·4는 공명 30레벨 완료 기준이며, 마무리일격과 창세의 잔향은 0레벨에서 시작합니다.", "Upgrade costs and Ascension level caps come from the skill tables. Sharp Eyes upgrades in two-level steps. At Ascension 3 or 4, Resonance starts at Lv. 30, and Finishing Blow and Genesis Echo start at Lv. 0.", "使用技能表的強化費用與各階飛昇等級上限。會心之眼每次提升 2 級。飛昇 3、4 的共鳴從 Lv.30 開始，終結一擊與創世餘響從 Lv.0 開始。"],
+  ["스킬표의 강화 비용과 승천별 최대 레벨을 사용합니다. 샤프아이즈는 2레벨 단위로 계산합니다. 승천3 이상은 공명 30레벨 완료 기준이며, 마무리일격, 창세의 잔향, 승천의 축적은 0레벨에서 시작합니다.", "Upgrade costs and Ascension level caps come from the skill tables. Sharp Eyes upgrades in two-level steps. From Ascension 3, Resonance starts at Lv. 30. Finishing Blow, Genesis Echo, and Ascension Accumulation start at Lv. 0.", "使用技能表的強化費用與各階飛昇等級上限。會心之眼每次提升 2 級。飛昇 3 以上的共鳴從 Lv.30 開始。終結一擊、創世餘響和飛昇蓄積從 Lv.0 開始。"],
   ["관록 목표 Lv.{level} · 예상 최종 데미지 {damage} (캐릭터 Lv.{characterLevel} 기준)", "Veteran Experience target Lv. {level} · Estimated final damage {damage} (character Lv. {characterLevel})", "資歷目標 Lv.{level}・預估最終傷害 {damage}（角色 Lv.{characterLevel}）"],
   ["관록은 캐릭터 Lv.515~847 실측을 바탕으로 추정합니다. 몬스터 체력에 따라 달라지는 효과도 추정치입니다. 쉐도우 파트너와 파이널 어택의 추가 타격은 해당 스킬이 적용되는 공격을 기준으로 계산합니다.", "Veteran Experience is estimated from observations at character levels 515–847. Effects that depend on monster HP are also estimates. Shadow Partner and Final Attack extra hits assume an eligible attack.", "資歷以角色 Lv.515～847 的實測資料估算。受怪物生命值影響的效果也採用估算值。影分身與終極攻擊的追加打擊以可觸發的攻擊為準。"],
 ]) {

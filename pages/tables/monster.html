@@ -172,7 +172,7 @@
   }
 
   function getHeaderTitle(header) {
-    const title = normalize(header).replaceAll("\n", " ");
+    const title = normalize(header).replace(/\r?\n/g, " ");
 
     if (title === "경험치/체력 비율 (낮을수록 좋음)") {
       return "경험치/체력 비율<br>(낮을수록 좋음)";
@@ -242,7 +242,9 @@
     const selectedRp = rpFilter.value;
 
     let filtered = rows.filter(row => {
-      const matchKeyword = !keyword || row.some(cell => normalize(cell).toLowerCase().includes(keyword));
+      const matchKeyword = !keyword
+        || row.some(cell => normalize(cell).toLowerCase().includes(keyword))
+        || window.iryuI18n?.translate(normalize(row[cols.name])).toLowerCase().includes(keyword);
       const matchMap = !selectedMap || normalize(row[cols.map]) === selectedMap;
       const matchRp = !selectedRp || normalize(row[cols.rp]) === selectedRp;
       return matchKeyword && matchMap && matchRp;
@@ -352,6 +354,9 @@
   searchInput.addEventListener("input", renderTable);
   mapFilter.addEventListener("change", renderTable);
   rpFilter.addEventListener("change", renderTable);
+  document.addEventListener("iryu:languagechange", () => {
+    if (searchInput.value.trim()) renderTable();
+  });
 
   init();
 </script>

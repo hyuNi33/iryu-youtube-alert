@@ -63,5 +63,6 @@ export function readDamageProfile(values, stage, total) {
     greedLimit: Math.floor(number("meso") / 50) / 100,
     characterLevel: number("characterLevel"),
     ascensionBonus: ascensionBonus(total, column, observedBonus),
+    ascensionStrikeRate: column >= 15 ? 10 : 0,
   };
 }

@@ -9,6 +9,7 @@ const existingSkillKeys = [
 const resonanceKey = "table37";
 const finishingBlowKey = "table38";
 const genesisEchoKey = "table39";
+const ascensionAccumulationKey = "table40";
 
 function dailyTable(skill) {
   return Array.from({ length: 30 }, (_, index) => {
@@ -83,6 +84,7 @@ export function buildDamagePlan(engine, catalog, options) {
   if (useResonance || stage >= 13) visibleKeys.push(resonanceKey);
   if (stage >= 13) visibleKeys.push(finishingBlowKey);
   if (stage >= 14) visibleKeys.push(genesisEchoKey);
+  if (stage >= 15 && catalog.byKey.get(ascensionAccumulationKey)?.damage.size) visibleKeys.push(ascensionAccumulationKey);
   const skills = visibleKeys.map((key, index) => {
     const source = catalog.byKey.get(key);
     const start = key === resonanceKey ? resonanceLevel : source.start;

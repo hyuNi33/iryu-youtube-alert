@@ -16,6 +16,7 @@ const damageSkills = {
   table37: "resonance",
   table38: "finishingBlow",
   table39: "genesisEcho",
+  table40: "ascensionAccumulation",
 };
 
 const percent = value => 1 + value / 100;
@@ -82,12 +83,13 @@ const ascensionFiveCapBonus = 1000;
 
 export function ascensionBonus(total, stage = 14, observedBonus) {
   if (stage < 14) return 0;
+  if (stage >= 15 && (!Number.isFinite(observedBonus) || observedBonus < 0)) {
+    throw Error("ascension-bonus-required");
+  }
   if (stage === 15) {
-    if (!Number.isFinite(observedBonus) || observedBonus < 0) throw Error("ascension-bonus-required");
     return total >= ascensionFiveCapRP ? ascensionFiveCapBonus : Math.min(observedBonus, ascensionFiveCapBonus);
   }
   if (observedBonus !== undefined) return observedBonus;
-  if (stage > 15) return 0;
 
   const milestones = ascensionFourMilestones;
   for (let index = 1; index < milestones.length; index++) {
@@ -126,7 +128,9 @@ function averageDamage(effects, profile) {
   const [finalAttackRateBonus, finalAttackDamageBonus] = effects.advancedFinalAttack;
   const finalAttackRate = chance(effects.finalAttack[0] + profile.finalAttackExtraRate + finalAttackRateBonus);
   const finalAttackDamage = directDamage * finalAttackRate * profile.finalAttackMultiplier * percent(finalAttackDamageBonus);
-  const normal = directDamage + shadowDamage + finalAttackDamage;
+  // 승천타는 3,000타마다 축적한 데미지를 방출하므로 장기 평균에 축적 비율을 더한다.
+  const strikeMultiplier = percent((profile.ascensionStrikeRate ?? 0) + (effects.ascensionAccumulation?.[0] ?? 0));
+  const normal = (directDamage + shadowDamage + finalAttackDamage) * strikeMultiplier;
   return { normal, boss: normal * percent(effects.demonsFury[0]) };
 }
 

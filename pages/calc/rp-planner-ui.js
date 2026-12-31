@@ -9,7 +9,7 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   "superCriticalRate", "superCriticalMultiplier", "finalAttackExtraRate", "finalAttackMultiplier", "meso", "ascensionBonus"];
  const draftFields = ['daily','dailyUnit','initial','initialUnit','period','start','asc','ascensionStage','resonanceLevel',...damageFields];
  const damageInput = name => $('damage-' + name);
- const ascensionBonusPrompt = '승천 5를 계산하려면 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.';
+ const ascensionBonusPrompt = '승천 5 이상에서는 게임에 표시된 승천 최종 데미지(%)를 입력해 주세요.';
  const damageDefaults = Object.fromEntries(damageFields.map(name => [name, damageInput(name).value]));
  try {
   const saved = JSON.parse(localStorage.getItem('iryu_rp_skill_recommend'));
@@ -95,7 +95,27 @@ import { gravitasBonus } from "./rp-skill-damage.js";
  function saveDraft(){formDraft=captureDraft();try{localStorage.setItem(DRAFT_KEY,JSON.stringify(formDraft));draftStorageError=false;}catch{draftStorageError=true;}renderDraftNote();}
  function schedule(config){return (config.incomeChanges||[]).map(x=>({day:E.dateNumber(x.date)-E.dateNumber(config.start)+1,daily:E.parseRP(x.amount,x.unit)}));}
  function completionLocks(){return Object.entries(state.done).filter(([,level])=>Number.isInteger(level)&&level>0).map(([key,level])=>{const [day,skill]=key.split(':').map(Number);return {day,skill,level};});}
- function planOptions(config,completed=[]){return {initial:E.parseRP(config.initial,config.initialUnit),daily:E.parseRP(config.daily,config.dailyUnit),period:config.period,incomeChanges:schedule(config),completed:completed.filter(x=>x.skill<E.SKILLS.length||(x.skill===E.SKILLS.length&&config.ascensionStage==='2'&&config.includeResonance===true&&x.level>=Number(config.resonanceLevel))||(x.skill===E.SKILLS.length+1&&config.ascensionStage!=='2')||(x.skill===E.SKILLS.length+2&&Number(config.ascensionStage)>=4)),ascensionStage:config.ascensionStage||'2',includeResonance:config.includeResonance===true,resonanceLevel:Number(config.resonanceLevel),spendAllOnLastDay:config.spendAllOnLastDay===true};}
+ function planOptions(config, completed = []) {
+  const ascensionStage = config.ascensionStage || '2';
+  const stage = Number(ascensionStage);
+  const includeResonance = config.includeResonance === true;
+  const resonanceLevel = Number(config.resonanceLevel);
+  const regularCount = E.SKILLS.length;
+  return {
+   initial: E.parseRP(config.initial, config.initialUnit),
+   daily: E.parseRP(config.daily, config.dailyUnit),
+   period: config.period,
+   incomeChanges: schedule(config),
+   completed: completed.filter(({ skill, level }) =>
+    skill < regularCount
+    || (skill === regularCount && stage === 2 && includeResonance && level >= resonanceLevel)
+    || (skill === regularCount + 1 && stage >= 3)
+    || (skill === regularCount + 2 && stage >= 4)
+    || (skill === regularCount + 3 && stage >= 5)),
+   ascensionStage, includeResonance, resonanceLevel,
+   spendAllOnLastDay: config.spendAllOnLastDay === true,
+  };
+ }
  function calculate(config,completed=[]){
   return buildDamagePlan(E,catalog,{...planOptions(config,completed),damageSettings:config,goal:config.goal});
  }
@@ -154,7 +174,8 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   syncResonanceInputs();
   const bonus=damageInput('ascensionBonus');
   const bonusMissing=bonus.required&&!bonus.validity.valid;
-  const waitingForNewPlan=bonus.required&&(bonusMissing||state.config.ascensionStage!=='5'||bonus.value!==String(state.config.ascensionBonus));
+  const stageChanged = $('ascension-stage').value !== String(state.config.ascensionStage);
+  const waitingForNewPlan = bonus.required && (bonusMissing || stageChanged || bonus.value !== String(state.config.ascensionBonus));
   $('plan-results').hidden=!plan||waitingForNewPlan;
   $('calc-error').textContent=bonusMissing?t(ascensionBonusPrompt):calculationError?errorText(calculationError):'';
   if($('plan-results').hidden){hint();translateStatic();renderDraftNote();return;}
@@ -198,7 +219,7 @@ import { gravitasBonus } from "./rp-skill-damage.js";
   $('damage-ascension-option').hidden=!showAscensionBonus;
   const bonus=damageInput('ascensionBonus');
   bonus.disabled=!showAscensionBonus;
-  bonus.required=stage==='5';
+  bonus.required = Number(stage) >= 5;
  }
  function promptForAscensionBonus(){
   const bonus=damageInput('ascensionBonus');
@@ -214,11 +235,11 @@ import { gravitasBonus } from "./rp-skill-damage.js";
  }
  $('ascension-stage').addEventListener('change',()=>{
   const bonus=damageInput('ascensionBonus');
-  const enteringFive=$('ascension-stage').value==='5';
-  if(enteringFive||bonus.required)bonus.value='';
+  const requiresBonus = Number($('ascension-stage').value) >= 5;
+  if (requiresBonus || bonus.required) bonus.value = '';
   if(calculationError?.message==='ascension-bonus-required')calculationError=null;
   render();
-  if(enteringFive)promptForAscensionBonus();
+  if (requiresBonus) promptForAscensionBonus();
  });
  damageInput('ascensionBonus').addEventListener('input',()=>{
   if(!damageInput('ascensionBonus').required)return;
