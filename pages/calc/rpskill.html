@@ -25,23 +25,7 @@
         <div class="result-title">RP 스킬 계산</div>
 
         <div class="rp-skill-controls">
-          <select id="transcendLevel" class="table-dropdown">
-            <option value="0">0초월</option>
-            <option value="1">1초월</option>
-            <option value="2">2초월</option>
-            <option value="3">3초월</option>
-            <option value="4">4초월</option>
-            <option value="5">5초월</option>
-            <option value="6">6초월</option>
-            <option value="7">7초월</option>
-            <option value="8">8초월</option>
-            <option value="9">9초월</option>
-            <option value="10">10초월</option>
-            <option value="11">승천1</option>
-            <option value="12">승천2</option>
-            <option value="13">승천3</option>
-            <option value="14">승천4</option>
-          </select>
+          <select id="transcendLevel" class="table-dropdown"></select>
           <div class="rp-skill-action-buttons">
             <button type="button" id="syncCurrentBtn" class="btn btn-gray" title="현재 Lv를 목표 Lv와 동일하게 맞춥니다">목표 달성 처리</button>
             <button type="button" id="maxTargetBtn" class="btn btn-gray" title="현재 초월 기준 최대 Lv로 목표 Lv를 맞춥니다">목표 Lv 최대</button>
@@ -92,6 +76,14 @@
   await initRPSkillData("../..");
 
   const skills = getSkillMeta();
+  const transcendSelect = document.getElementById("transcendLevel");
+  // 모든 스킬이 공유하는 meta.csv의 maxLevel 열로 단계 목록을 만든다.
+  const stages = Object.keys(skills[0]?.maxLevels ?? {});
+  transcendSelect.replaceChildren(...stages.map(value => {
+    const stage = Number(value);
+    const label = stage <= 10 ? `${stage}초월` : `승천${stage - 10}`;
+    return new Option(label, value);
+  }));
 
   function formatNumber(value) {
     return BigInt(value || 0).toLocaleString("ko-KR");
@@ -196,14 +188,8 @@
     setTimeout(() => document.addEventListener("click", close), 0);
   }
 
-  function getTranscendLevel() {
-    const select = document.getElementById("transcendLevel");
-    return Number(select?.value) || 0;
-  }
-
   function getSkillMax(skill) {
-    const level = getTranscendLevel();
-    return Number(skill.maxLevels?.[level]) || 0;
+    return skill.maxLevels[transcendSelect.value] ?? 0;
   }
 
   function renderTable() {
@@ -276,9 +262,7 @@
 
   function saveSkillState() {
     const rows = document.querySelectorAll("#rpSkillTable tbody tr");
-    const transcendSelect = document.getElementById("transcendLevel");
-    const data = {};
-    data.transcendLevel = transcendSelect?.value || "0";
+    const data = { transcendLevel: transcendSelect.value };
     rows.forEach(tr => {
       const key = tr.dataset.tableKey;
       data[key] = {
@@ -292,8 +276,7 @@
   function restoreSkillState() {
     const saved = loadInputs("rpskill");
     if (!saved) return;
-    const transcendSelect = document.getElementById("transcendLevel");
-    if (transcendSelect && saved.transcendLevel !== undefined) {
+    if (stages.includes(String(saved.transcendLevel))) {
       transcendSelect.value = saved.transcendLevel;
     }
     const rows = document.querySelectorAll("#rpSkillTable tbody tr");
@@ -338,14 +321,11 @@
     });
   }
 
-  const transcendSelect = document.getElementById("transcendLevel");
-  if (transcendSelect) {
-    transcendSelect.addEventListener("change", () => {
-      updateMaxLevels();
-      recalcAll();
-      saveSkillState();
-    });
-  }
+  transcendSelect.addEventListener("change", () => {
+    updateMaxLevels();
+    recalcAll();
+    saveSkillState();
+  });
 
   function setTargetsToMax() {
     const rows = document.querySelectorAll("#rpSkillTable tbody tr");
